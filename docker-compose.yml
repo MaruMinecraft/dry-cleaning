@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?задайте ADMIN_TOKEN}
+    volumes:
+      - dc-data:/data
+    restart: unless-stopped
+volumes:
+  dc-data:

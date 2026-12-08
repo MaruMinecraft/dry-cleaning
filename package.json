@@ -1,0 +1,11 @@
+{
+  "name": "dry-cleaning",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "npm ci --prefix client && npm run build --prefix client && npm ci --omit=dev --prefix server",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "npm test --prefix server"
+  }
+}

@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const bookingSchema = z.object({
   name: z.string().trim().min(2, 'Имя от 2 символов').max(60),
@@ -24,7 +26,7 @@ class HttpError extends Error {
   constructor(status, message, details) { super(message); this.status = status; this.details = details; }
 }
 
-export function createApp(store, adminToken = process.env.ADMIN_TOKEN || 'admin123') {
+export function createApp(store, adminToken = process.env.ADMIN_TOKEN || 'admin123', staticDir = null) {
   const { db, save } = store;
   const app = express();
   app.use(cors());
@@ -107,6 +109,16 @@ export function createApp(store, adminToken = process.env.ADMIN_TOKEN || 'admin1
     const s = { id: randomUUID(), masterId: d.masterId, start: t };
     db.slots.push(s); save(); res.status(201).json(s);
   });
+
+    app.get('/api/health', (_q, res) => res.json({ ok: true }));
+
+    if (staticDir && fs.existsSync(staticDir)) {
+        app.use(express.static(staticDir));
+        app.use((req, res, next) =>
+            req.method === 'GET' && !req.path.startsWith('/api')
+                ? res.sendFile(path.join(staticDir, 'index.html'))
+                : next());
+    }
 
   app.use((_q, _s, next) => next(new HttpError(404, 'Маршрут не найден')));
   app.use((err, _q, res, _n) => {
